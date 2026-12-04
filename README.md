@@ -47,6 +47,13 @@ gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum -c --ignore-missing SHA256SU
 Installation, `cluster init` and three-node clusters:
 <https://www.certautopilot.com/docs/deployment/appliance>.
 
+Every image of every version, with its size, sha256 and release notes, is
+also listed at <https://archive.certautopilot.com> (GitHub Pages from this
+repo: `index.html` renders an `index.json` that
+`.github/workflows/deploy-pages.yml` builds with `tools/build-index.py`
+from the `cap-os-v*` releases and the GHCR standalone tags — on every
+release, every 6 hours, and on demand).
+
 ---
 
 ## Install — `get.sh`

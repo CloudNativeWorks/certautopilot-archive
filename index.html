@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CertAutoPilot Archive: download CertAutoPilot OS and installers</title>
+    <meta name="description" content="Downloads for CertAutoPilot: the CertAutoPilot OS appliance image (ISO, OVA, qcow2) for every version, the Linux host installer, sha256 values and how to verify them.">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="preload" href="assets/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <style>
+        @font-face {
+            font-family: 'Atkinson Hyperlegible Next';
+            src: url('assets/fonts/atkinson-next-latin.woff2') format('woff2');
+            font-weight: 200 800;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'Atkinson Hyperlegible Mono';
+            src: url('assets/fonts/atkinson-mono-latin.woff2') format('woff2');
+            font-weight: 200 800;
+            font-display: swap;
+        }
+
+        :root {
+            /* signal: CertAutoPilot gold in the role elchi-archive gives its yellow */
+            --yellow: #f0c14b;
+            --yellow-pale: #fbf0d2;
+            --ink: #111111;
+            --ink-2: #333333;
+            --ink-3: #595959;
+            --line: #e2e2dc;
+            --code: #f3f3ef;
+            --white: #ffffff;
+            --sans: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            --mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            --ease: cubic-bezier(.2, .8, .2, 1);
+            --gutter: 48px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; scroll-padding-top: 64px; }
+        body { margin: 0; background: var(--white); color: var(--ink); font: 400 16px/1.55 var(--sans); }
+        h1, h2, h3, h4, h5, p, ol, ul { margin: 0; }
+        ::selection { background: var(--yellow); color: var(--ink); }
+        :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+        a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: rgba(17, 17, 17, .4); }
+        a:hover { text-decoration-color: var(--ink); background: var(--yellow-pale); }
+        code { font: 400 .9em/1.4 var(--mono); background: var(--code); padding: 1px 5px; overflow-wrap: anywhere; }
+        strong { font-weight: 700; }
+        * { scrollbar-width: thin; scrollbar-color: #b9b9b3 transparent; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        .skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--yellow); padding: 10px 14px; font-weight: 700; }
+        .skip:focus { top: 12px; }
+        .skip:hover { background: var(--ink); }
+
+        .wrap { max-width: 1360px; margin: 0 auto; padding: 0 var(--gutter); }
+
+        /* header */
+        .top { border-bottom: 1px solid var(--line); }
+        .top-row { height: 64px; display: flex; align-items: center; gap: 40px; }
+        .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+        .brand:hover { background: none; }
+        .logo { height: 32px; width: auto; display: block; }
+        .brand-name { font-weight: 700; font-size: 17px; }
+        .brand-name span { font-weight: 400; color: var(--ink-3); }
+        .top-nav { display: flex; gap: 28px; }
+        .top-nav a, .top-gh { text-decoration: none; font-size: 15px; color: var(--ink-2); }
+        .top-nav a:hover, .top-gh:hover { color: var(--ink); background: none; text-decoration: underline; }
+        .top-gh { margin-left: auto; font-weight: 700; color: var(--ink); }
+
+        /* route line: re-signs the chosen way once the signs scroll away */
+        .route { position: fixed; inset: 0 0 auto 0; z-index: 20; background: var(--ink); color: var(--white); transform: translateY(-100%); transition: transform .22s var(--ease); }
+        .route.show { transform: none; }
+        .route-row { height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 15px; }
+        .route-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .route b { color: var(--yellow); }
+        .route-sep { color: var(--yellow); padding: 0 6px; display: inline-flex; vertical-align: -2px; }
+        .route-change { color: var(--yellow); font-weight: 700; text-decoration-color: rgba(240, 193, 75, .5); }
+        .route-change:hover { background: none; text-decoration-color: var(--yellow); }
+
+        /* decision bands */
+        .band-yellow { background: var(--yellow); padding: 32px 0 36px; }
+        .band-q { font-size: clamp(32px, 3.8vw, 54px); line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
+        .signs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 22px; }
+        .sign {
+            display: grid; grid-template-columns: minmax(0, 1fr) 64px; align-items: stretch; gap: 16px;
+            min-height: 92px; padding: 0 0 0 20px; text-align: left; cursor: pointer;
+            font: inherit; color: var(--ink); background: transparent; border: 2px solid var(--ink); border-radius: 0;
+            transition: background-color .18s var(--ease), color .18s var(--ease);
+        }
+        .sign:hover { background: rgba(255, 255, 255, .4); }
+        .sign-text { display: block; min-width: 0; align-self: center; padding: 16px 0; }
+        .sign-label { display: block; font-size: 23px; line-height: 1.15; font-weight: 700; }
+        .sign-sub { display: block; margin-top: 4px; font-size: 15px; line-height: 1.35; }
+        .sign-arrow { width: 64px; display: grid; place-items: center; background: var(--ink); color: var(--white); }
+        .sign-arrow svg { width: 30px; height: 30px; transition: transform .24s var(--ease); }
+        .sign[aria-selected="true"], .sign[aria-selected="true"]:hover { background: var(--ink); color: var(--white); }
+        .sign[aria-selected="true"] .sign-arrow { background: var(--yellow); color: var(--ink); }
+        .sign[aria-selected="true"] .sign-arrow svg { transform: rotate(90deg); }
+        .sign:focus-visible { outline-color: var(--ink); outline-offset: 3px; }
+
+        .band-pale { background: var(--yellow-pale); }
+        .band-row { min-height: 76px; padding-top: 14px; padding-bottom: 14px; display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; }
+        .band-q2 { font-size: 21px; font-weight: 700; }
+        .segs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .seg {
+            height: 44px; padding: 0 18px; font: 700 16px/1 var(--sans); color: var(--ink); cursor: pointer;
+            background: transparent; border: 2px solid var(--ink); border-radius: 0;
+            transition: background-color .15s var(--ease), color .15s var(--ease);
+        }
+        .seg:hover { background: rgba(240, 193, 75, .35); }
+        .seg[aria-selected="true"], .seg[aria-selected="true"]:hover { background: var(--ink); color: var(--yellow); }
+        .seg.ver { font-family: var(--mono); font-size: 15px; padding: 0 14px; }
+        .older {
+            height: 44px; padding: 0 40px 0 14px; font: 700 15px/1 var(--mono); color: var(--ink); cursor: pointer;
+            border: 2px solid var(--ink); border-radius: 0; -webkit-appearance: none; appearance: none;
+            background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E") right 12px center / 16px no-repeat;
+        }
+        .older:hover { background-color: rgba(240, 193, 75, .35); }
+        .older.on { background-color: var(--ink); color: var(--yellow); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23f0c14b' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E"); }
+        .older option { background: var(--white); color: var(--ink); }
+
+        /* the chosen download */
+        .path-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; padding-top: 40px; padding-bottom: 72px; }
+        .path-main { min-width: 0; }
+        .variant-title { font-size: 30px; line-height: 1.2; font-weight: 700; margin-bottom: 10px; }
+        .variant-title .v { font-family: var(--mono); }
+        .path-main > p, .step > p { margin: 10px 0; max-width: 72ch; color: var(--ink-2); }
+        .step { margin-top: 28px; }
+        .step h3 { font-size: 21px; line-height: 1.25; font-weight: 700; }
+        .file-card { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 18px; padding: 16px 18px; border: 2px solid var(--ink); }
+        .file-card .fname { font: 700 17px/1.3 var(--mono); overflow-wrap: anywhere; }
+        .file-card .fmeta { color: var(--ink-3); font-size: 14.5px; }
+        .file-card .big-dl { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px 0 0; background: var(--ink); color: var(--white); font-weight: 700; text-decoration: none; }
+        .file-card .big-dl .dl-mark { width: 48px; height: 48px; background: var(--yellow); color: var(--ink); }
+        .file-card .big-dl:hover { background: #333; }
+        .sha-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; font: 400 13.5px/1.5 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+        .sha-line .k { font-family: var(--sans); font-weight: 700; color: var(--ink-3); }
+        .next { margin-top: 28px; }
+        .next a { display: inline-flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; text-decoration: none; }
+        .next a:hover { background: none; text-decoration: underline; }
+        .next-mark { width: 32px; height: 32px; display: grid; place-items: center; background: var(--yellow); color: var(--ink); }
+
+        /* commands: copied verbatim, one complete command per line */
+        .cmd { margin: 14px 0; border: 1px solid #d9d9d2; background: var(--code); }
+        .cmd-bar { display: flex; justify-content: flex-end; padding: 6px 6px 0; }
+        .copy { height: 30px; padding: 0 14px; border: 0; border-radius: 0; background: var(--ink); color: var(--white); font: 700 14px/30px var(--sans); cursor: pointer; }
+        .copy:hover { background: #333; }
+        .copy.done { background: var(--yellow); color: var(--ink); }
+        .stdl-cmd { font: 400 13px/1.75 var(--mono); white-space: pre; overflow-x: auto; padding: 14px 18px; color: var(--ink); background: var(--code); }
+        .cmd .stdl-cmd { background: none; padding-top: 4px; }
+
+        .info, .note { margin: 14px 0; padding: 12px 16px; font-size: 15px; max-width: 72ch; }
+        .info { background: var(--code); color: var(--ink-2); }
+        .note { background: var(--yellow-pale); color: var(--ink); }
+
+        .path-aside { position: sticky; top: 64px; align-self: start; max-height: calc(100vh - 80px); overflow-y: auto; }
+        .aside-title { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+        .aside-title:not(:first-child) { margin-top: 30px; }
+        .installs { margin: 0; border-top: 1px solid var(--line); }
+        .installs dt { padding-top: 8px; font-size: 14px; color: var(--ink-3); }
+        .installs dd { margin: 0; padding: 2px 0 8px; border-bottom: 1px solid var(--line); font: 500 13.5px/1.4 var(--mono); overflow-wrap: anywhere; }
+        .need { list-style: none; padding: 0; }
+        .need li { padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+        .need li:last-child { border-bottom: 1px solid var(--line); }
+        .aside-links { list-style: none; padding: 0; }
+        .aside-links a { display: block; padding: 5px 0; font-size: 15px; color: var(--ink-2); }
+
+        /* releases */
+        .releases { border-top: 1px solid var(--line); }
+        .section-head { padding-top: 56px; padding-bottom: 22px; }
+        .section-head h2, .verify h2 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.1; font-weight: 700; }
+        .section-head p { margin-top: 8px; color: var(--ink-2); max-width: 72ch; }
+        .rel-body { padding-top: 36px; padding-bottom: 72px; }
+        .rel-panel h3 { font-size: 30px; font-weight: 700; }
+        .rel-panel > p { margin-top: 6px; color: var(--ink-2); max-width: 80ch; }
+        .rel-list { margin-top: 20px; }
+        .rel { margin-top: 36px; }
+        .rel-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+        .rel-version { font: 700 22px/1.2 var(--mono); }
+        .rel-latest { background: var(--ink); color: var(--yellow); font-size: 13px; font-weight: 700; padding: 2px 8px; }
+        .rel-date, .rel-meta { color: var(--ink-3); font-size: 15px; }
+        .rel-head .rel-gh { margin-left: auto; font-size: 15px; font-weight: 700; }
+        .rel-files { width: 100%; border-collapse: collapse; }
+        .rel-files th { text-align: left; font-size: 13.5px; font-weight: 700; color: var(--ink-3); padding: 10px 12px 6px 0; }
+        .rel-files td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 15px; }
+        .rel-file { font-weight: 700; overflow-wrap: anywhere; font-family: var(--mono); font-size: 14.5px !important; }
+        .rel-desc { display: block; font: 400 14px/1.4 var(--sans); color: var(--ink-3); margin-top: 2px; }
+        .rel-size { color: var(--ink-2); white-space: nowrap; font-family: var(--mono); font-size: 13.5px !important; }
+        .rel-sha { font: 400 13.5px/1.5 var(--mono); color: var(--ink-2); white-space: nowrap; }
+        .sha-copy { margin-left: 8px; height: 24px; padding: 0 8px; border: 1px solid var(--ink); background: transparent; font: 700 12.5px/22px var(--sans); cursor: pointer; color: var(--ink); }
+        .sha-copy:hover { background: var(--yellow-pale); }
+        .sha-copy.done { background: var(--yellow); }
+        .rel-dl { text-align: right; white-space: nowrap; }
+        a.dl { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; text-decoration: none; }
+        a.dl:hover { background: none; text-decoration: underline; }
+        .dl-mark { width: 26px; height: 26px; display: grid; place-items: center; background: var(--ink); color: var(--white); }
+        .rel-dl a.dl:hover .dl-mark { background: var(--yellow); color: var(--ink); }
+        .rel-note { color: var(--ink-3); }
+
+        details { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 0; }
+        summary { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-weight: 700; cursor: pointer; list-style: none; }
+        summary::-webkit-details-marker { display: none; }
+        summary::before {
+            content: ''; flex: none; width: 22px; height: 22px;
+            background: linear-gradient(var(--white), var(--white)) center / 10px 2px no-repeat,
+                        linear-gradient(var(--white), var(--white)) center / 2px 10px no-repeat, var(--ink);
+        }
+        details[open] > summary::before { background: linear-gradient(var(--ink), var(--ink)) center / 10px 2px no-repeat, var(--yellow); }
+        summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .notes { margin: 0 0 18px 34px; max-width: 80ch; color: var(--ink-2); font-size: 15px; }
+        .notes p { margin: 10px 0; }
+        .notes ul { margin: 10px 0; padding-left: 20px; }
+        .notes li { margin: 6px 0; }
+        .notes pre { margin: 10px 0; padding: 12px 16px; background: var(--code); font: 400 13px/1.7 var(--mono); white-space: pre; overflow-x: auto; color: var(--ink); }
+
+        .ver-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+        .ver-grid button { height: 36px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 0; background: transparent; font: 500 14px/1 var(--mono); color: var(--ink); cursor: pointer; }
+        .ver-grid button:hover { background: var(--yellow-pale); }
+        .ver-grid button.latest { background: var(--ink); color: var(--yellow); }
+
+        /* verify */
+        .verify { border-top: 2px solid var(--ink); padding: 56px 0 64px; }
+        .verify-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 28px; }
+        .verify h3 { font-size: 21px; font-weight: 700; }
+        .verify p { margin: 8px 0 12px; color: var(--ink-2); }
+
+        .foot { border-top: 1px solid var(--line); }
+        .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-top: 24px; padding-bottom: 32px; font-size: 14.5px; color: var(--ink-3); }
+        .foot-links { display: flex; flex-wrap: wrap; gap: 22px; }
+
+        @media (max-width: 1100px) {
+            .signs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .path-body { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+            .path-aside { position: static; max-height: none; }
+            .verify-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+        }
+
+        @media (max-width: 720px) {
+            :root { --gutter: 20px; }
+            .top-row { height: auto; flex-wrap: wrap; gap: 10px 20px; padding-top: 12px; padding-bottom: 12px; }
+            .top-nav { order: 3; width: 100%; gap: 6px 20px; flex-wrap: wrap; }
+            .band-yellow { padding: 24px 0 26px; }
+            .signs { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 16px; }
+            .sign { min-height: 72px; grid-template-columns: minmax(0, 1fr) 52px; padding-left: 16px; }
+            .sign-arrow { width: 52px; }
+            .sign-text { padding: 12px 0; }
+            .sign-label { font-size: 20px; }
+            .sign-sub { font-size: 14px; }
+            .band-q2 { font-size: 18px; }
+            .seg { height: 42px; padding: 0 12px; }
+            .older { height: 42px; }
+            .path-body { padding-top: 28px; }
+            .variant-title, .rel-panel h3 { font-size: 22px; }
+            .file-card .big-dl { margin-left: 0; }
+            .stdl-cmd { padding: 12px 14px; }
+            .notes { margin-left: 0; }
+            .rel-head .rel-gh { margin-left: 0; }
+            .rel-files thead { display: none; }
+            .rel-files tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+            .rel-files td { border: 0; padding: 0; }
+            .rel-files td.rel-file { grid-column: 1; grid-row: 1; }
+            .rel-files td.rel-dl { grid-column: 2; grid-row: 1; }
+            .rel-files td.rel-size { grid-column: 1; grid-row: 2; }
+            .rel-files td.rel-sha { grid-column: 1 / -1; grid-row: 3; }
+            .route-row { font-size: 14px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation: none !important; }
+            html { scroll-behavior: auto; }
+        }
+    </style>
+</head>
+
+<body>
+<a class="skip" href="#download">Skip to download</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="./"><img class="logo" src="assets/logo.png" alt="" width="33" height="32"><span class="brand-name">CertAutoPilot <span>Archive</span></span></a>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="#download">Download</a><a href="#releases">Releases</a><a href="#verify">Verify</a><a href="index.json">index.json</a>
+    </nav>
+    <a class="top-gh" href="https://github.com/CloudNativeWorks/certautopilot-archive">GitHub</a>
+  </div>
+</header>
+
+<div class="route" id="route" aria-hidden="true">
+  <div class="wrap route-row"><span class="route-text">Download: <b id="route-path">ISO</b> <span class="route-sep"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></span> <span id="route-version"></span></span><a href="#download" class="route-change">Change</a></div>
+</div>
+
+<main>
+<section id="download" aria-labelledby="download-q">
+  <div class="band band-yellow" id="decision">
+    <div class="wrap">
+      <h1 class="band-q" id="download-q">Where will CertAutoPilot run?</h1>
+      <div class="signs" role="tablist" aria-labelledby="download-q">
+        <button type="button" class="sign" role="tab" id="sign-iso" aria-selected="true" aria-controls="panel" tabindex="0" data-kind="iso"><span class="sign-text"><span class="sign-label">ISO</span><span class="sign-sub">Bare metal or any hypervisor, BIOS and UEFI</span></span><span class="sign-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></span></button>
+        <button type="button" class="sign" role="tab" id="sign-ova" aria-selected="false" aria-controls="panel" tabindex="-1" data-kind="ova"><span class="sign-text"><span class="sign-label">OVA</span><span class="sign-sub">VMware vSphere / Workstation</span></span><span class="sign-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></span></button>
+        <button type="button" class="sign" role="tab" id="sign-qcow2" aria-selected="false" aria-controls="panel" tabindex="-1" data-kind="qcow2"><span class="sign-text"><span class="sign-label">qcow2</span><span class="sign-sub">KVM, Proxmox, OpenStack</span></span><span class="sign-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></span></button>
+        <button type="button" class="sign" role="tab" id="sign-linux" aria-selected="false" aria-controls="panel" tabindex="-1" data-kind="linux"><span class="sign-text"><span class="sign-label">Linux host</span><span class="sign-sub">Your own RHEL, Debian or Ubuntu VM</span></span><span class="sign-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+  <div class="band band-pale"><div class="wrap band-row">
+    <span class="band-q2" id="ver-q">CertAutoPilot OS version</span>
+    <div class="segs" id="ver-segs" role="tablist" aria-labelledby="ver-q"></div>
+  </div></div>
+  <div class="wrap path-body" id="panel" role="tabpanel" aria-live="polite">
+    <div class="path-main" id="path-main"><p class="rel-note">Loading releases…</p></div>
+    <aside class="path-aside" id="path-aside" aria-label="About this download"></aside>
+  </div>
+</section>
+
+<section id="releases" class="releases" aria-labelledby="releases-title">
+  <div class="wrap section-head">
+    <h2 id="releases-title">Releases</h2>
+    <p>Every version, newest first, read live from <a href="index.json">index.json</a>. Downloads need no login.</p>
+  </div>
+  <div class="band band-pale"><div class="wrap band-row">
+    <span class="band-q2" id="rel-q">Component</span>
+    <div class="segs" role="tablist" aria-labelledby="rel-q"><button type="button" class="seg" role="tab" id="rtab-os" aria-selected="true" aria-controls="rel-os" tabindex="0">CertAutoPilot OS</button><button type="button" class="seg" role="tab" id="rtab-linux" aria-selected="false" aria-controls="rel-linux" tabindex="-1">Linux host installer</button></div>
+  </div></div>
+  <div class="wrap rel-body">
+    <div class="rel-panel" id="rel-os" role="tabpanel" aria-labelledby="rtab-os">
+      <h3>CertAutoPilot OS</h3>
+      <p>The appliance image: Debian 13 with the CertAutoPilot backend and web UI, nginx, MongoDB 8.0 and a management console. Every release carries the same three images, the package manifests, <code>SHA256SUMS</code> and its signature.</p>
+      <div class="rel-list" id="os-list">Loading releases…</div>
+    </div>
+    <div class="rel-panel" id="rel-linux" role="tabpanel" aria-labelledby="rtab-linux" hidden>
+      <h3>Linux host installer</h3>
+      <p>Every version <code>get.sh --version=</code> and <code>update.sh --version=</code> accept, read from the public package <code>ghcr.io/cloudnativeworks/standalone/certautopilot</code>. Pick one to get its install command.</p>
+      <div class="ver-grid" id="linux-list">Loading versions…</div>
+    </div>
+  </div>
+</section>
+
+<section id="verify" class="verify" aria-labelledby="verify-title">
+  <div class="wrap">
+    <h2 id="verify-title">Verify a download</h2>
+    <div class="verify-grid">
+      <div>
+        <h3>Check the signature</h3>
+        <p>Each CertAutoPilot OS release ships <code>SHA256SUMS</code>, its detached signature <code>SHA256SUMS.asc</code> and the public key. Signing key fingerprint <code class="fpr">68FA 9CAD B2C0 5E10 4AE0 B1BB ECEF 4DC4 BC8D B41C</code>.</p>
+        <div class="stdl-cmd">gpg --import cap-os-release-signing.asc
+gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum -c --ignore-missing SHA256SUMS</div>
+      </div>
+      <div>
+        <h3>Compare the fingerprint</h3>
+        <p>Compare the key's fingerprint with the one on this page, not only with the key file that came with the download.</p>
+        <div class="stdl-cmd">gpg --fingerprint 68FA9CADB2C05E104AE0B1BBECEF4DC4BC8DB41C</div>
+      </div>
+      <div>
+        <h3>Linux host installs</h3>
+        <p><code>get.sh</code> and <code>update.sh</code> pull the pinned tarball from GHCR and verify its sha256 before they extract anything. A version is always explicit: there is no <code>latest</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <span>CertAutoPilot Archive is the public download home for CertAutoPilot, by CloudNativeWorks. <span id="generated"></span></span>
+    <span class="foot-links"><a href="https://www.certautopilot.com">certautopilot.com</a><a href="https://www.certautopilot.com/docs/deployment/appliance">Appliance docs</a><a href="https://github.com/CloudNativeWorks/certautopilot-archive">GitHub</a><a href="https://github.com/CloudNativeWorks/certautopilot-archive/releases">All GitHub releases</a></span>
+  </div>
+</footer>
+
+<p class="sr-only" aria-live="polite" id="live"></p>
+
+<script>
+(function () {
+    'use strict';
+
+    const DOCS = {
+        appliance: 'https://www.certautopilot.com/docs/deployment/appliance',
+        standalone: 'https://www.certautopilot.com/docs/deployment/standalone',
+        multivm: 'https://www.certautopilot.com/docs/deployment/multi-vm',
+        readme: 'https://github.com/CloudNativeWorks/certautopilot-archive#readme'
+    };
+    const KINDS = {
+        iso: {
+            label: 'ISO',
+            lead: 'The installation image. Boot it on bare metal or in any hypervisor, BIOS or UEFI, and install to disk interactively or unattended.',
+            tip: 'On Proxmox with UEFI (OVMF), put the CD first in the boot order: with the network device first, OVMF tries network boot for about four minutes on every boot.'
+        },
+        ova: {
+            label: 'OVA',
+            lead: 'The virtual appliance for VMware vSphere and Workstation. Deploy it as an OVF template; the node\'s settings are asked in the deployment wizard.',
+            tip: null
+        },
+        qcow2: {
+            label: 'qcow2',
+            lead: 'The ready-installed disk image for KVM, Proxmox and OpenStack. Attach it as the VM\'s boot disk.',
+            tip: 'On Proxmox, set the VM\'s CPU type to host or x86-64-v3: the default x86-64-v2-AES has no AVX, and MongoDB 8.0 does not start without it.'
+        },
+        linux: { label: 'Linux host' }
+    };
+    const VISIBLE_VERSIONS = 6;
+    const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>';
+    const DOWN = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>';
+
+    const live = document.getElementById('live');
+    let data = null;
+    const state = { kind: 'iso', osVersion: null, linuxVersion: null };
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    // Only https links ever become hrefs.
+    function safeUrl(u) { return /^https:\/\//.test(String(u || '')) ? u : '#'; }
+    function shortSha(sha) { return sha ? sha.slice(0, 16) + '…' : ''; }
+    function day(d) { return String(d || '').slice(0, 10); }
+    function size(n) {
+        if (!n) return '';
+        if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GiB';
+        if (n >= 1048576) return Math.round(n / 1048576) + ' MiB';
+        if (n >= 1024) return (n / 1024).toFixed(1) + ' KiB';
+        return n + ' B';
+    }
+
+    // A tablist of buttons. Arrow keys, Home and End move between tabs, as
+    // the ARIA tabs pattern expects. Panels named by aria-controls toggle
+    // only when `panels` is true.
+    function tabs(list, onSelect, panels) {
+        const items = Array.from(list.querySelectorAll('[role="tab"]'));
+        function select(tab, focus) {
+            items.forEach(t => {
+                const on = t === tab;
+                t.setAttribute('aria-selected', on ? 'true' : 'false');
+                t.tabIndex = on ? 0 : -1;
+                if (panels) {
+                    const p = document.getElementById(t.getAttribute('aria-controls'));
+                    if (p) p.hidden = !on;
+                }
+            });
+            if (focus) tab.focus();
+            if (onSelect) onSelect(tab);
+        }
+        items.forEach((t, i) => {
+            t.addEventListener('click', () => select(t, false));
+            t.addEventListener('keydown', e => {
+                const keys = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 };
+                if (!(e.key in keys)) return;
+                e.preventDefault();
+                select(items[(keys[e.key] + items.length) % items.length], true);
+            });
+        });
+        return { select, items };
+    }
+
+    // ---- release notes: the small markdown subset the release bodies use --
+    function inline(s) {
+        return esc(s)
+            .replace(/`([^`]+)`/g, '<code>$1</code>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>')
+            .replace(/&lt;(https:\/\/[^&\s]+)&gt;/g, '<a href="$1">$1</a>')
+            .replace(/(^|[\s(])(https:\/\/[^\s<)]+[^\s<).,;:])/g, '$1<a href="$2">$2</a>');
+    }
+    function markdown(src) {
+        const lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
+        const out = [];
+        let para = [], list = null, item = null, fence = null;
+        const flushPara = () => { if (para.length) { out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } };
+        const flushItem = () => { if (item !== null) { list.push('<li>' + inline(item) + '</li>'); item = null; } };
+        const flushList = () => { flushItem(); if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } };
+        for (const line of lines) {
+            if (fence !== null) {
+                if (/^\s*```/.test(line)) { out.push('<pre>' + esc(fence.join('\n')) + '</pre>'); fence = null; }
+                else fence.push(line);
+                continue;
+            }
+            if (/^\s*```/.test(line)) { flushPara(); flushList(); fence = []; continue; }
+            const li = line.match(/^[*-]\s+(.*)$/);
+            if (li) { flushPara(); if (!list) list = []; flushItem(); item = li[1]; continue; }
+            if (!line.trim()) { flushPara(); flushList(); continue; }
+            if (item !== null && /^\s+/.test(line)) { item += ' ' + line.trim(); continue; }
+            flushList();
+            para.push(line.trim());
+        }
+        if (fence !== null) out.push('<pre>' + esc(fence.join('\n')) + '</pre>');
+        flushPara(); flushList();
+        return out.join('');
+    }
+
+    // ---- copy ----------------------------------------------------------
+    function copyText(text, button) {
+        const done = () => {
+            const label = button.textContent;
+            button.classList.add('done');
+            button.textContent = 'Copied';
+            live.textContent = 'Copied to clipboard';
+            setTimeout(() => { button.classList.remove('done'); button.textContent = label; }, 1600);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text) && done());
+        } else if (fallbackCopy(text)) {
+            done();
+        }
+    }
+    function fallbackCopy(text) {
+        const t = document.createElement('textarea');
+        t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        t.remove();
+        return ok;
+    }
+    function addCopyButtons(root) {
+        root.querySelectorAll('.stdl-cmd').forEach(el => {
+            if (el.parentElement.classList.contains('cmd')) return;
+            const box = document.createElement('div');
+            box.className = 'cmd';
+            const bar = document.createElement('div');
+            bar.className = 'cmd-bar';
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'copy'; btn.textContent = 'Copy';
+            btn.setAttribute('aria-label', 'Copy command');
+            btn.addEventListener('click', () => copyText(el.textContent, btn));
+            bar.appendChild(btn);
+            el.parentNode.insertBefore(box, el);
+            box.appendChild(bar);
+            box.appendChild(el);
+        });
+    }
+    document.addEventListener('click', e => {
+        const b = e.target.closest('.sha-copy');
+        if (b) copyText(b.dataset.copy, b);
+    });
+    function cmdBox(text) { return '<div class="stdl-cmd">' + esc(text) + '</div>'; }
+
+    // ---- the chosen download -------------------------------------------
+    const signs = tabs(document.querySelector('.signs'), tab => {
+        state.kind = tab.dataset.kind;
+        if (data) render(true);
+    });
+    const verSegs = document.getElementById('ver-segs');
+    const verQ = document.getElementById('ver-q');
+
+    function osRelease(v) { return data.os_releases.find(r => r.version === v) || data.os_releases[0]; }
+    function fileOf(rel, type) { return rel.files.find(f => f.type === type); }
+
+    function renderVersions() {
+        const linux = state.kind === 'linux';
+        const list = linux ? data.standalone_releases : data.os_releases;
+        const current = linux ? state.linuxVersion : state.osVersion;
+        verQ.textContent = linux ? 'CertAutoPilot version' : 'CertAutoPilot OS version';
+        const shown = list.slice(0, VISIBLE_VERSIONS);
+        const rest = list.slice(VISIBLE_VERSIONS);
+        let html = shown.map((r, i) => `<button type="button" class="seg ver" role="tab" aria-selected="${r.version === current}" tabindex="${r.version === current ? 0 : -1}" aria-controls="panel" data-version="${esc(r.version)}">${esc(r.version)}${i === 0 ? '<span class="sr-only"> (latest)</span>' : ''}</button>`).join('');
+        if (rest.length) {
+            const inRest = rest.some(r => r.version === current);
+            html += `<label class="sr-only" for="older">Older versions</label><select class="older${inRest ? ' on' : ''}" id="older"><option value="">Older (${rest.length})</option>` +
+                rest.map(r => `<option value="${esc(r.version)}"${r.version === current ? ' selected' : ''}>${esc(r.version)}</option>`).join('') + '</select>';
+        }
+        verSegs.innerHTML = html;
+        tabs(verSegs, tab => setVersion(tab.dataset.version));
+        const older = document.getElementById('older');
+        if (older) older.addEventListener('change', () => { if (older.value) setVersion(older.value); });
+    }
+
+    function setVersion(v) {
+        if (state.kind === 'linux') state.linuxVersion = v; else state.osVersion = v;
+        render(false);
+    }
+
+    function render(rebuildVersions) {
+        renderVersions();
+        const main = document.getElementById('path-main');
+        const aside = document.getElementById('path-aside');
+        if (state.kind === 'linux') renderLinux(main, aside); else renderImage(main, aside);
+        addCopyButtons(main);
+        document.getElementById('route-path').textContent = KINDS[state.kind].label;
+        document.getElementById('route-version').textContent = state.kind === 'linux' ? 'CertAutoPilot ' + state.linuxVersion : 'CertAutoPilot OS ' + state.osVersion;
+        const hash = '#' + state.kind + '-' + (state.kind === 'linux' ? state.linuxVersion : state.osVersion);
+        if (history.replaceState && location.hash !== hash) history.replaceState(null, '', hash);
+    }
+
+    function renderImage(main, aside) {
+        const k = KINDS[state.kind];
+        const rel = osRelease(state.osVersion);
+        const f = fileOf(rel, state.kind);
+        const sums = fileOf(rel, 'checksums'), sig = fileOf(rel, 'signature'), key = fileOf(rel, 'key');
+        const latest = rel === data.os_releases[0];
+        if (!f) {
+            main.innerHTML = `<h2 class="variant-title">CertAutoPilot OS <span class="v">${esc(rel.version)}</span></h2><p class="note">This release has no ${esc(k.label)} image. Pick another version, or see <a href="${esc(safeUrl(rel.release_url))}">the release on GitHub</a>.</p>`;
+            aside.innerHTML = '';
+            return;
+        }
+        const dlCmd = [f, sums, sig, key].filter(Boolean).map(x => 'curl -fLO ' + x.download_url).join('\n');
+        main.innerHTML = `
+            <h2 class="variant-title">CertAutoPilot OS <span class="v">${esc(rel.version)}</span> · ${esc(k.label)}</h2>
+            <p>${esc(k.lead)}</p>
+            <div class="file-card">
+                <div><div class="fname">${esc(f.name)}</div><div class="fmeta">${esc(size(f.size))} · published ${esc(day(rel.date))}${latest ? ' · latest' : ''}</div></div>
+                <a class="big-dl" href="${esc(safeUrl(f.download_url))}"><span class="dl-mark" aria-hidden="true">${DOWN}</span>Download ${esc(k.label)}</a>
+            </div>
+            <div class="sha-line"><span class="k">sha256</span><span>${esc(f.sha256)}</span><button type="button" class="sha-copy" data-copy="${esc(f.sha256)}" aria-label="Copy sha256 of ${esc(f.name)}">Copy</button></div>
+            ${k.tip ? `<p class="info">${esc(k.tip)}</p>` : ''}
+            <div class="step"><h3>Download and verify from a terminal</h3>
+                <p>The image, <code>SHA256SUMS</code>, its signature and the release signing key:</p>
+                ${cmdBox(dlCmd)}
+                ${cmdBox('gpg --import cap-os-release-signing.asc\ngpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum -c --ignore-missing SHA256SUMS')}
+                <p class="note">Check that the key's fingerprint is <code>${esc(data.signing_key_fingerprint)}</code>, not only that the signature matches the key file that came with the download.</p>
+            </div>
+            <p class="next"><a href="${DOCS.appliance}"><span class="next-mark" aria-hidden="true">${ARROW}</span>Next: install, first boot and <code>cluster init</code></a></p>`;
+        aside.innerHTML = `
+            <h2 class="aside-title">This image carries</h2>
+            <dl class="installs">
+                ${rel.certautopilot ? `<dt>CertAutoPilot</dt><dd>${esc(rel.certautopilot)}</dd>` : ''}
+                ${rel.mongodb ? `<dt>MongoDB</dt><dd>${esc(rel.mongodb)}</dd>` : ''}
+                <dt>Base system</dt><dd>Debian 13</dd>
+            </dl>
+            <h2 class="aside-title">The VM needs</h2>
+            <ul class="need">
+                <li>2 vCPU <strong>with AVX</strong> (4 recommended)</li>
+                <li>4 GB RAM (8 GB recommended)</li>
+                <li>30 GiB disk (50–100 GiB recommended)</li>
+            </ul>
+            <h2 class="aside-title">This release</h2>
+            <ul class="aside-links">
+                <li><a href="${esc(safeUrl(rel.release_url))}">Release notes on GitHub</a></li>
+                <li><a href="#rel-${esc(rel.version)}" data-open-notes="${esc(rel.version)}">All files of ${esc(rel.version)}</a></li>
+                <li><a href="${DOCS.appliance}">Appliance documentation</a></li>
+            </ul>`;
+    }
+
+    function renderLinux(main, aside) {
+        const v = state.linuxVersion;
+        const s = data.scripts;
+        const inOs = data.os_releases.filter(r => r.certautopilot === v).map(r => r.version);
+        main.innerHTML = `
+            <h2 class="variant-title">CertAutoPilot <span class="v">${esc(v)}</span> on a Linux host</h2>
+            <p><code>get.sh</code> pulls the pinned tarball from GHCR, verifies its sha256, extracts it and runs the bundled installer: a local MongoDB with SCRAM auth, a generated KEK, nginx with a self-signed certificate, and the service under a hardened systemd unit.</p>
+            <div class="step"><h3>Install</h3>
+                ${cmdBox('curl -fsSL ' + s.get_sh + ' \\\n  | sudo bash -s -- --version=' + v + ' --mongo=local')}
+                <p class="info">The KEK backend (<code>env</code> or <code>pkcs11</code>) is fixed at the first install. For an HSM-backed KEK, an external MongoDB, TLS or several VMs, add the flags from the <a href="${DOCS.readme}">installer README</a> before you run it.</p>
+            </div>
+            <div class="step"><h3>Upgrade an existing install</h3>
+                ${cmdBox('curl -fsSL ' + s.update_sh + ' \\\n  | sudo bash -s -- --version=' + v)}
+                <p>Swaps the binary and the web UI; configuration, secrets, the KEK, TLS and MongoDB data stay as they are.</p>
+            </div>
+            <p class="next"><a href="${DOCS.standalone}"><span class="next-mark" aria-hidden="true">${ARROW}</span>Next: the standalone install guide</a></p>`;
+        aside.innerHTML = `
+            <h2 class="aside-title">Installs</h2>
+            <dl class="installs">
+                <dt>CertAutoPilot</dt><dd>${esc(v)}</dd>
+                <dt>Package</dt><dd>ghcr.io/cloudnativeworks/standalone/certautopilot:${esc(v)}</dd>
+                ${inOs.length ? `<dt>Also in CertAutoPilot OS</dt><dd>${esc(inOs.join(', '))}</dd>` : ''}
+            </dl>
+            <h2 class="aside-title">The host needs</h2>
+            <ul class="need">
+                <li>Ubuntu 22.04 or 24.04 LTS, Debian 12 or 13, RHEL / Oracle / Rocky / Alma 9 or 10</li>
+                <li>root (sudo); the service itself runs as a non-root user</li>
+                <li><code>curl</code>, <code>tar</code>, <code>awk</code>, <code>sha256sum</code>, <code>bash</code></li>
+            </ul>
+            <h2 class="aside-title">More</h2>
+            <ul class="aside-links">
+                <li><a href="${DOCS.multivm}">Several VMs</a></li>
+                <li><a href="${DOCS.readme}">Installer flags, update and uninstall</a></li>
+            </ul>`;
+    }
+
+    // ---- releases ------------------------------------------------------
+    tabs(document.querySelector('#releases .segs'), null, true);
+
+    function renderOsReleases() {
+        const el = document.getElementById('os-list');
+        if (!data.os_releases.length) { el.innerHTML = '<p class="rel-note">No releases published yet.</p>'; return; }
+        el.innerHTML = data.os_releases.map((rel, i) => {
+            const meta = [];
+            if (rel.certautopilot) meta.push('CertAutoPilot ' + rel.certautopilot);
+            if (rel.mongodb) meta.push('MongoDB ' + rel.mongodb);
+            const rows = rel.files.map(f => `<tr>
+                <td class="rel-file">${esc(f.name)}${f.description ? `<span class="rel-desc">${esc(f.description)}</span>` : ''}</td>
+                <td class="rel-size">${esc(size(f.size))}</td>
+                <td class="rel-sha">${f.sha256 ? `<span title="${esc(f.sha256)}">${esc(shortSha(f.sha256))}</span><button type="button" class="sha-copy" data-copy="${esc(f.sha256)}" aria-label="Copy sha256 of ${esc(f.name)}">Copy</button>` : ''}</td>
+                <td class="rel-dl"><a class="dl" href="${esc(safeUrl(f.download_url))}"><span class="dl-mark" aria-hidden="true">${DOWN}</span>Download</a></td>
+            </tr>`).join('');
+            return `<div class="rel" id="rel-${esc(rel.version)}">
+                <div class="rel-head">
+                    <span class="rel-version">${esc(rel.version)}</span>
+                    ${i === 0 ? '<span class="rel-latest">latest</span>' : ''}
+                    <span class="rel-date">${esc(day(rel.date))}</span>
+                    ${meta.length ? `<span class="rel-meta">${esc(meta.join(' · '))}</span>` : ''}
+                    <a class="rel-gh" href="${esc(safeUrl(rel.release_url))}">GitHub release</a>
+                </div>
+                <table class="rel-files">
+                    <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">SHA256</th><th scope="col"><span class="sr-only">Download</span></th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                ${rel.notes ? `<details><summary>Release notes</summary><div class="notes">${markdown(rel.notes)}</div></details>` : ''}
+            </div>`;
+        }).join('');
+    }
+
+    function renderLinuxVersions() {
+        const el = document.getElementById('linux-list');
+        el.innerHTML = data.standalone_releases.map((r, i) =>
+            `<button type="button" class="${i === 0 ? 'latest' : ''}" data-linux="${esc(r.version)}">${esc(r.version)}${i === 0 ? ' · latest' : ''}</button>`).join('');
+    }
+
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-linux]');
+        if (b) { go('linux', b.dataset.linux); return; }
+        const a = e.target.closest('[data-open-notes]');
+        if (a) {
+            document.getElementById('rtab-os').click();
+            const d = document.querySelector('#rel-' + CSS.escape(a.dataset.openNotes) + ' details');
+            if (d) d.open = true;
+        }
+    });
+
+    function go(kind, version) {
+        if (kind === 'linux') state.linuxVersion = version; else state.osVersion = version;
+        signs.select(document.getElementById('sign-' + kind), false);
+        document.getElementById('decision').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+
+    // Deep links: #ova, #qcow2-0.2.6, #linux-1.7.6
+    function fromHash() {
+        const m = decodeURIComponent(location.hash.slice(1)).match(/^(iso|ova|qcow2|linux)(?:-(.+))?$/);
+        if (!m) return false;
+        const list = m[1] === 'linux' ? data.standalone_releases : data.os_releases;
+        if (m[2] && list.some(r => r.version === m[2])) {
+            if (m[1] === 'linux') state.linuxVersion = m[2]; else state.osVersion = m[2];
+        }
+        state.kind = m[1];
+        signs.select(document.getElementById('sign-' + m[1]), false);
+        return true;
+    }
+
+    // The route line appears once the signs have scrolled away and the
+    // visitor is still inside the download section.
+    const route = document.getElementById('route');
+    let decisionVisible = true, downloadVisible = true;
+    function syncRoute() { route.classList.toggle('show', !decisionVisible && downloadVisible); }
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => { decisionVisible = e.isIntersecting; syncRoute(); }).observe(document.getElementById('decision'));
+        new IntersectionObserver(([e]) => { downloadVisible = e.isIntersecting; syncRoute(); }, { rootMargin: '-44px 0px -40% 0px' }).observe(document.getElementById('download'));
+    }
+
+    addCopyButtons(document.getElementById('verify'));
+
+    fetch('index.json', { cache: 'no-cache' })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(json => {
+            data = json;
+            data.os_releases = data.os_releases || [];
+            data.standalone_releases = data.standalone_releases || [];
+            state.osVersion = data.os_releases[0] && data.os_releases[0].version;
+            state.linuxVersion = data.standalone_releases[0] && data.standalone_releases[0].version;
+            renderOsReleases();
+            renderLinuxVersions();
+            if (data.generated_at) document.getElementById('generated').textContent = 'Index updated ' + data.generated_at.replace('T', ' ').replace('Z', ' UTC') + '.';
+            if (!fromHash()) render(true);
+            window.addEventListener('hashchange', () => { fromHash(); });
+        })
+        .catch(err => {
+            const msg = '<p class="rel-note">Could not load index.json. Reload the page, or open <a href="index.json">index.json</a> directly.</p>';
+            document.getElementById('path-main').innerHTML = msg;
+            document.getElementById('os-list').innerHTML = msg;
+            document.getElementById('linux-list').innerHTML = msg;
+            console.error(err);
+        });
+})();
+</script>
+</body>
+
+</html>

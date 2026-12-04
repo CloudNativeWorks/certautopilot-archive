@@ -1,0 +1,73 @@
+name: Deploy Pages
+
+# archive.certautopilot.com — the download page for CertAutoPilot OS images
+# and the Linux host installer. index.json is NOT committed: every run builds
+# it from this repository's cap-os-v* GitHub Releases and the GHCR tags of
+# ghcr.io/cloudnativeworks/standalone/certautopilot (tools/build-index.py),
+# then publishes index.html + index.json + assets as the Pages site.
+#
+# Runs when a release is published/edited/deleted, when the page or the
+# index builder changes on main, every 6 hours (a new standalone version is
+# pushed to GHCR from the private repo and fires no event here), and by hand.
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published, edited, deleted, released]
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "assets/**"
+      - "CNAME"
+      - "tools/build-index.py"
+      - ".github/workflows/deploy-pages.yml"
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Serialize Pages publishes; never cancel an in-flight deploy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Build site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          python3 tools/build-index.py --out _site/index.json
+          cp -R index.html assets CNAME _site/
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload to GitHub Pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

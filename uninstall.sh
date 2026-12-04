@@ -165,6 +165,7 @@ log::step "Uninstall plan"
 printf '  binary + service:        %b\n' "${GRN}always removed${RST}"
 printf '  operator helpers:        %b\n' "${GRN}always removed${RST} (cap, cap-kek, cap-cluster)"
 printf '  nginx drop-in:           %b\n' "${GRN}always removed${RST}"
+printf '  SCTP module rule:        %b\n' "${GRN}always removed${RST} (/etc/modprobe.d/certautopilot-sctp.conf)"
 printf '  journald retention:      %b\n' "${GRN}always removed${RST}"
 printf '  /etc/certautopilot:      %b\n' "$([ "$PURGE" = "1" ] && printf "${RED}PURGE${RST}" || printf "${GRN}preserved${RST}")"
 printf '  /var/lib/certautopilot:  %b\n' "$([ "$PURGE" = "1" ] && printf "${RED}PURGE${RST}" || printf "${GRN}preserved${RST}")"
@@ -277,6 +278,11 @@ rm -f /etc/certautopilot/kek-rotation.md   # the rotation runbook (the directory
 rm -f /etc/profile.d/cap-kek.sh            # legacy location from earlier builds
 # Keep /usr/share/certautopilot/standalone in purge=0 mode so future
 # bundled runs still have the helper scripts — but remove it on purge.
+
+log::step "Removing the SCTP module rule"
+# Written by install/upgrade from 1.7.6 (nginx2root); the host's own modprobe
+# rules are not touched. Same step as the bundled uninstall.sh.
+rm -f /etc/modprobe.d/certautopilot-sctp.conf
 
 log::step "Removing nginx drop-in"
 rm -f /etc/nginx/conf.d/certautopilot.conf
