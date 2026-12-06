@@ -6,14 +6,17 @@ name: Deploy Pages
 # ghcr.io/cloudnativeworks/standalone/certautopilot (tools/build-index.py),
 # then publishes index.html + index.json + assets as the Pages site.
 #
-# Runs when a release is published/edited/deleted, when the page or the
-# index builder changes on main, every 6 hours (a new standalone version is
-# pushed to GHCR from the private repo and fires no event here), and by hand.
+# Runs when the page or the index builder changes on main, every 6 hours (a
+# new standalone version is pushed to GHCR from the private repo and fires no
+# event here), and by hand. A new CertAutoPilot OS release dispatches it on
+# main (cap-os's publish-archive.yml, which then waits until the live index
+# names the release). No `release:` trigger: such a run is on the release's
+# TAG, and the github-pages environment deploys from main only, so it failed
+# on every release. After editing or deleting a release by hand, run this
+# workflow by hand (or wait for the 6-hourly run).
 
 on:
   workflow_dispatch:
-  release:
-    types: [published, edited, deleted, released]
   schedule:
     - cron: "17 */6 * * *"
   push:
