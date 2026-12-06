@@ -190,6 +190,11 @@ def main():
     }
     if not index["os_releases"]:
         sys.exit("build-index: no cap-os-v* release found; refusing to publish an empty archive")
+    # os_latest: the newest CertAutoPilot OS release (no pre-release). The
+    # appliances read it (system os check / system os update, from 0.2.9 on)
+    # and take the files of that release from os_releases.
+    stable = [r for r in index["os_releases"] if not r["prerelease"]]
+    index["os_latest"] = stable[0]["version"] if stable else None
     if not index["standalone_releases"]:
         sys.exit("build-index: no standalone version tag found on GHCR; refusing to publish")
 
