@@ -13,11 +13,11 @@
 #
 # Usage (typical):
 #   curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/get.sh \
-#     | sudo bash -s -- --version=1.5.52 --mongo=local
+#     | sudo bash -s -- --version=1.7.9 --mongo=local
 #
 # Usage with external MongoDB:
 #   curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/get.sh \
-#     | sudo bash -s -- --version=1.5.52 \
+#     | sudo bash -s -- --version=1.7.9 \
 #         --mongo=external \
 #         --mongo-uri="mongodb://user:pass@db.example.com:27017/?authSource=admin"
 #
@@ -43,7 +43,7 @@ Usage:
     | sudo bash -s -- --version=<pinned> [install.sh flags...]
 
 Required:
-  --version=<pinned>    Pinned release (e.g. 1.3.12). No "latest" auto-resolve.
+  --version=<pinned>    Pinned release (e.g. 1.7.9). No "latest" auto-resolve.
 
 Forwarded to install.sh (any of these work):
   --mongo=local|external
@@ -111,21 +111,21 @@ guide on https://certautopilot.com/docs/encryption/provider-migration.html.
 
 Examples:
   # Env provider, local MongoDB:
-  sudo bash -s -- --version=1.5.52 --mongo=local
+  sudo bash -s -- --version=1.7.9 --mongo=local
 
   # Env provider, external MongoDB:
-  sudo bash -s -- --version=1.5.52 --mongo=external \
+  sudo bash -s -- --version=1.7.9 --mongo=external \
                   --mongo-uri="mongodb://user:pass@db:27017/?authSource=admin"
 
   # Env provider, local MongoDB + nightly mongodump backup timer:
-  sudo bash -s -- --version=1.5.52 --mongo=local --enable-backup
+  sudo bash -s -- --version=1.7.9 --mongo=local --enable-backup
 
   # Env provider, provided TLS cert:
-  sudo bash -s -- --version=1.5.52 --mongo=local \
+  sudo bash -s -- --version=1.7.9 --mongo=local \
                   --tls=provided --cert=/etc/ssl/certs/foo.pem --key=/etc/ssl/private/foo.key
 
   # PKCS#11 provider, inline PIN (quick-and-dirty — PIN in argv during install):
-  sudo bash -s -- --version=1.5.52 --mongo=local \
+  sudo bash -s -- --version=1.7.9 --mongo=local \
                   --kek-provider=pkcs11 \
                   --pkcs11-module=/usr/lib/softhsm/libsofthsm2.so \
                   --pkcs11-token-label=certautopilot-prod \
@@ -133,7 +133,7 @@ Examples:
 
   # PKCS#11 provider, PIN from a mode-0600 file (production-grade):
   umask 077 && printf '%s' "$HSM_PIN" > /tmp/cap-pin
-  sudo bash -s -- --version=1.5.52 --mongo=local \
+  sudo bash -s -- --version=1.7.9 --mongo=local \
                   --kek-provider=pkcs11 \
                   --pkcs11-module=/opt/thales/lib/libCryptoki2_64.so \
                   --pkcs11-token-label=certautopilot \
@@ -142,7 +142,7 @@ Examples:
 
   # Multi-VM: second host joining the same external MongoDB, adopting the
   # first host's secrets.env (copy it over beforehand with scp).
-  sudo bash -s -- --version=1.5.52 --mongo=external \
+  sudo bash -s -- --version=1.7.9 --mongo=external \
                   --mongo-uri="mongodb://user:pass@db:27017/?authSource=admin" \
                   --secrets-from=/tmp/cap-shared-secrets.env
 
@@ -190,7 +190,7 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -z "$VERSION" ]; then
-  printf 'error: --version=<pinned> is required (example: --version=1.5.52)\n' >&2
+  printf 'error: --version=<pinned> is required (example: --version=1.7.9)\n' >&2
   printf 'no latest auto-resolve — every install pins an explicit version.\n' >&2
   exit 2
 fi

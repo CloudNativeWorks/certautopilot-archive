@@ -12,7 +12,7 @@
 #
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/update.sh \
-#     | sudo bash -s -- --version=1.5.52
+#     | sudo bash -s -- --version=1.7.9
 #
 # Required environment: root + curl + tar + awk + sha256sum.
 
@@ -29,7 +29,7 @@ Usage:
     | sudo bash -s -- --version=<pinned>
 
 Required:
-  --version=<pinned>    Pinned release to upgrade to (e.g. 1.5.52).
+  --version=<pinned>    Pinned release to upgrade to (e.g. 1.7.9).
                         No "latest" auto-resolve.
 
 What it does:
@@ -87,7 +87,7 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -z "$VERSION" ]; then
-  printf 'error: --version=<pinned> is required (example: --version=1.5.52)\n' >&2
+  printf 'error: --version=<pinned> is required (example: --version=1.7.9)\n' >&2
   printf 'no latest auto-resolve — every update pins an explicit version.\n' >&2
   exit 2
 fi

@@ -100,7 +100,7 @@ from the later sections as needed.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/get.sh \
-  | sudo bash -s -- --version=1.5.52 --mongo=local
+  | sudo bash -s -- --version=1.7.9 --mongo=local
 ```
 
 The bootstrap provisions a local MongoDB with SCRAM auth, generates a
@@ -128,7 +128,7 @@ installs CertAutoPilot on top:
 # only; persists afterward only in /etc/certautopilot/secrets.env mode 0600):
 curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/get.sh \
   | sudo bash -s -- \
-      --version=1.5.52 --mongo=local \
+      --version=1.7.9 --mongo=local \
       --kek-provider=pkcs11 \
       --pkcs11-module=/usr/lib/softhsm/libsofthsm2.so \
       --pkcs11-token-label=certautopilot-prod \
@@ -142,7 +142,7 @@ umask 077
 printf '%s' "$HSM_PIN" > /tmp/cap-pin
 curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/get.sh \
   | sudo bash -s -- \
-      --version=1.5.52 --mongo=local \
+      --version=1.7.9 --mongo=local \
       --kek-provider=pkcs11 \
       --pkcs11-module=/opt/thales/lib/libCryptoki2_64.so \
       --pkcs11-token-label=certautopilot \
@@ -178,7 +178,7 @@ the installer provision one locally:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/get.sh \
   | sudo bash -s -- \
-      --version=1.5.52 \
+      --version=1.7.9 \
       --mongo=external \
       --mongo-uri="mongodb://user:pass@db.internal:27017"
 ```
@@ -203,7 +203,7 @@ no manual `secrets.env` copying.
 # On cap-a (M1 — must be the FIRST entry of --nodes):
 curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/get.sh \
   | sudo bash -s -- \
-      --version=1.5.52 \
+      --version=1.7.9 \
       --nodes=10.0.0.11,10.0.0.12,10.0.0.13
 ```
 
@@ -232,7 +232,7 @@ module secrets, license API key, …) the other hosts already wrote.
 # On cap-a (first host):
 curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/get.sh \
   | sudo bash -s -- \
-      --version=1.5.52 \
+      --version=1.7.9 \
       --mongo=external \
       --mongo-uri="mongodb://user:pass@db.internal:27017"
 
@@ -245,7 +245,7 @@ shred -u /tmp/cap-shared.env
 # On cap-b (and every additional host):
 curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/get.sh \
   | sudo bash -s -- \
-      --version=1.5.52 \
+      --version=1.7.9 \
       --mongo=external \
       --mongo-uri="mongodb://user:pass@db.internal:27017" \
       --secrets-from=/tmp/cap-shared.env
@@ -274,7 +274,7 @@ troubleshooting) is documented at
 ```bash
 curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/get.sh \
   | sudo bash -s -- \
-      --version=1.5.52 \
+      --version=1.7.9 \
       --mongo=local \
       --tls=provided \
       --cert=/etc/ssl/certs/cert.example.com.pem \
@@ -286,7 +286,7 @@ curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-arch
 ```bash
 curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/get.sh \
   | sudo bash -s -- \
-      --version=1.5.52 \
+      --version=1.7.9 \
       --mongo=local \
       --port=8443 \
       --backend-port=18181
@@ -360,7 +360,7 @@ In-place upgrade to a newer pinned version:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/CloudNativeWorks/certautopilot-archive/main/update.sh \
-  | sudo bash -s -- --version=1.5.52
+  | sudo bash -s -- --version=1.7.9
 ```
 
 What it does:
